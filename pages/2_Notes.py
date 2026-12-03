@@ -38,13 +38,16 @@ def add_note(title, body):
         )
 
 
+
 # Получение всех заметок
 def load_notes():
     with closing(get_conn()) as conn:
         return conn.execute(
-            "SELECT id, title, body, created_at "
+            "SELECT id, title, body, "
+            "datetime(created_at, '+6 hours') "
             "FROM notes ORDER BY id DESC"
         ).fetchall()
+
 
 
 # Удаление заметки
