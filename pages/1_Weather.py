@@ -3,6 +3,11 @@ import pandas as pd
 import requests
 import streamlit as st
 
+# Проверка авторизации
+if not st.session_state.get("authenticated", False):
+    st.warning("Сначала войдите на главной странице.")
+    st.stop()
+
 st.title("Прогноз погоды")
 
 # Города и их координаты

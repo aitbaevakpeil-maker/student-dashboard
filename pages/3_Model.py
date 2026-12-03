@@ -11,6 +11,11 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 
+# Проверка авторизации
+if not st.session_state.get("authenticated", False):
+    st.warning("Сначала войдите на главной странице.")
+    st.stop()
+
 st.title("Анализ успеваемости студентов")
 
 st.write(

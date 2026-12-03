@@ -1,5 +1,6 @@
-
+import hmac
 import streamlit as st
+
 
 # Настройки страницы
 st.set_page_config(
@@ -7,6 +8,50 @@ st.set_page_config(
     page_icon="🎓",
     layout="wide"
 )
+
+# Проверка авторизации
+if "authenticated" not in st.session_state:
+    st.session_state["authenticated"] = False
+
+
+# Форма входа
+if not st.session_state["authenticated"]:
+
+    st.title("Вход в приложение")
+
+    st.write("Введите пароль для продолжения.")
+
+    with st.form("login_form"):
+
+        password = st.text_input(
+            "Пароль",
+            type="password"
+        )
+
+        submitted = st.form_submit_button("Войти")
+
+    if submitted:
+
+        if hmac.compare_digest(
+            password,
+            st.secrets["APP_PASSWORD"]
+        ):
+
+            st.session_state["authenticated"] = True
+
+            st.rerun()
+
+        else:
+
+            st.error("Неверный пароль!")
+
+    st.stop()
+
+
+# Выход из аккаунта
+if st.sidebar.button("Выйти"):
+    st.session_state["authenticated"] = False
+    st.rerun()
 
 # Заголовок приложения
 st.title("Персональный дашборд студента")

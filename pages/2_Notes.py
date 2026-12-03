@@ -5,6 +5,11 @@ from pathlib import Path
 
 import streamlit as st
 
+# Проверка авторизации
+if not st.session_state.get("authenticated", False):
+    st.warning("Сначала войдите на главной странице.")
+    st.stop()
+
 
 # Путь к базе данных
 DB_PATH = Path("data/notes.db")
