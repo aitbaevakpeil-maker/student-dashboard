@@ -1,6 +1,6 @@
+
 import hmac
 import streamlit as st
-
 
 # Настройки страницы
 st.set_page_config(
@@ -9,13 +9,14 @@ st.set_page_config(
     layout="wide"
 )
 
-# Проверка авторизации
+
+# Состояние авторизации
 if "authenticated" not in st.session_state:
     st.session_state["authenticated"] = False
 
 
-# Форма входа
-if not st.session_state["authenticated"]:
+# Страница входа
+def login():
 
     st.title("Вход в приложение")
 
@@ -45,52 +46,68 @@ if not st.session_state["authenticated"]:
 
             st.error("Неверный пароль!")
 
-    st.stop()
 
+# Выход из приложения
+def logout():
 
-# Выход из аккаунта
-if st.sidebar.button("Выйти"):
     st.session_state["authenticated"] = False
+
     st.rerun()
 
-# Заголовок приложения
-st.title("Персональный дашборд студента")
 
-st.write(
-    "Веб-приложение для организации учебной "
-    "деятельности, хранения заметок и анализа данных."
-)
+# Навигация после входа
+if st.session_state["authenticated"]:
 
-st.divider()
+    with st.sidebar:
+        st.button("Выйти", on_click=logout)
 
-# Описание проекта
-st.header("Возможности приложения")
+    pages = {
+        "Главная": [
+            st.Page(
+                "pages/0_Dashboard.py",
+                title="Дашборд",
+                icon="🏠",
+                default=True
+            )
+        ],
 
-col1, col2, col3 = st.columns(3)
+        "Планирование": [
+            st.Page(
+                "pages/1_Weather.py",
+                title="Погода",
+                icon="🌤️"
+            ),
 
-with col1:
-    st.subheader("Погода")
-    st.write(
-        "Просмотр прогноза погоды через API Open-Meteo "
-        "для планирования учебного дня."
-    )
+            st.Page(
+                "pages/2_Notes.py",
+                title="Учебные заметки",
+                icon="📝"
+            )
+        ],
 
-with col2:
-    st.subheader("Учебные заметки")
-    st.write(
-        "Добавление, просмотр и удаление заметок "
-        "с сохранением в базе данных SQLite."
-    )
+        "Учёба": [
+            st.Page(
+                "pages/3_Model.py",
+                title="Анализ успеваемости",
+                icon="📊"
+            )
+        ]
+    }
 
-with col3:
-    st.subheader("Анализ успеваемости")
-    st.write(
-        "Анализ учебных показателей и прогнозирование "
-        "результатов обучения с помощью машинного обучения."
-    )
+    pg = st.navigation(pages)
 
-st.divider()
+else:
 
-st.info(
-    "Выберите нужный раздел в боковом меню слева."
-)
+    # Без пароля доступна только страница входа
+    pg = st.navigation([
+        st.Page(
+            login,
+            title="Вход",
+            icon="🔐",
+            default=True
+        )
+    ])
+
+
+# Запуск выбранной страницы
+pg.run()
